@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WebGIS Monitoring Pembangunan - JTTS Palembang–Betung Seksi 3</title>
+
+    <!-- Leaflet CSS -->
+    <link
+        rel="stylesheet"
+        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+        crossorigin=""
+    >
+    <!-- Leaflet.markercluster CSS (siap untuk Tahap 4) -->
+    <link
+        rel="stylesheet"
+        href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css"
+    >
+    <link
+        rel="stylesheet"
+        href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css"
+    >
+    <!-- Pannellum CSS (siap untuk Tahap 5) -->
+    <link
+        rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.css"
+    >
+
+    <!-- App Stylesheet -->
+    <link rel="stylesheet" href="05_WEBGIS/css/style.css?v=20261201-root">
+</head>
+<body>
+    <!-- ================= HEADER APLIKASI ================= -->
+    <header class="app-header">
+        <div class="header-left">
+            <button
+                id="btn-toggle-sidebar"
+                class="icon-btn"
+                type="button"
+                title="Tampilkan / Sembunyikan Panel Kontrol"
+                aria-label="Toggle Sidebar"
+                aria-expanded="true"
+            >
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="3" y1="6" x2="21" y2="6"></line>
+                    <line x1="3" y1="12" x2="21" y2="12"></line>
+                    <line x1="3" y1="18" x2="21" y2="18"></line>
+                </svg>
+            </button>
+
+            <div class="brand-group">
+                <div class="brand-logos">
+                    <img src="04_ASSET/logo_hki.png" alt="Logo PT Hutama Karya Infrastruktur" class="header-logo">
+                    <img src="04_ASSET/logo_uin.png" alt="Logo UIN STS Jambi" class="header-logo">
+                </div>
+                <div class="brand-text">
+                    <h1 class="app-title">WebGIS Monitoring Pembangunan</h1>
+                    <p class="app-subtitle">JTTS Palembang – Betung Seksi 3 · STA 97+000 s.d. 111+690</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="header-right">
+            <div class="active-period-badge" title="Periode pengamatan aktif">
+                <span class="status-dot"></span>
+                <span class="badge-label">Periode:</span>
+                <strong id="header-active-month">April 2026</strong>
+            </div>
+
+            <button
+                id="btn-toggle-panorama"
+                class="header-action-btn"
+                type="button"
+                title="Buka / Tutup Panel Panorama 360°"
+                aria-expanded="false"
+            >
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <ellipse cx="12" cy="12" rx="4" ry="10"></ellipse>
+                    <line x1="2" y1="12" x2="22" y2="12"></line>
+                </svg>
+                <span>Panorama 360°</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- ================= WORKSPACE UTAMA ================= -->
+    <main class="app-workspace">
+        <!-- ========== SIDEBAR KIRI: KONTROL, LEGENDA & INFO PROYEK ========== -->
+        <aside id="sidebar" class="sidebar" aria-label="Panel Kontrol WebGIS">
+            <div class="sidebar-scroll">
+                <!-- 1. Kontrol Pemilihan Periode Pengamatan (History) -->
+                <section class="panel-card">
+                    <div class="panel-card-header">
+                        <h2 class="panel-title">Periode Pengamatan</h2>
+                        <button id="btn-play-history" class="history-play-btn" type="button" title="Putar urutan bulan secara otomatis">
+                            <span id="play-history-icon">▶</span>
+                            <span id="play-history-label">Putar</span>
+                        </button>
+                    </div>
+                    <div class="panel-card-body">
+                        <div class="period-nav">
+                            <button id="btn-prev-month" class="step-btn" type="button" title="Bulan Sebelumnya (←)" aria-label="Bulan Sebelumnya">‹</button>
+                            <select id="period-select" class="period-select" aria-label="Pilih Periode Pengamatan"></select>
+                            <button id="btn-next-month" class="step-btn" type="button" title="Bulan Berikutnya (→)" aria-label="Bulan Berikutnya">›</button>
+                        </div>
+
+                        <div class="timeline-slider-wrap">
+                            <input
+                                type="range"
+                                id="history-slider"
+                                class="history-slider"
+                                min="0"
+                                max="7"
+                                step="1"
+                                value="0"
+                                aria-label="Garis Waktu Periode Pengamatan"
+                            >
+                        </div>
+
+                        <div class="period-meta">
+                            <div class="meta-item">
+                                <span class="meta-label">Orthophoto</span>
+                                <span id="meta-ortho-status" class="meta-value badge-ready">Memuat...</span>
+                            </div>
+                            <div class="meta-item">
+                                <span class="meta-label">Titik Panorama</span>
+                                <span id="meta-pano-count" class="meta-value">—</span>
+                            </div>
+                        </div>
+
+                        <!-- Pencarian Cepat Titik STA / Nama_Foto -->
+                        <div class="search-box-wrap">
+                            <label for="sta-search-input" class="group-label">Cari Titik STA / Nama Foto</label>
+                            <div class="search-input-row">
+                                <input
+                                    type="search"
+                                    id="sta-search-input"
+                                    class="sta-search-input"
+                                    placeholder="Contoh: 104+200 L1 atau 110+225"
+                                    autocomplete="off"
+                                >
+                            </div>
+                            <ul id="sta-search-results" class="search-results hidden" role="listbox" aria-label="Hasil Pencarian Titik Panorama"></ul>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 2. Kontrol Layer Peta -->
+                <section class="panel-card panel-card-scrollable card-layers">
+                    <div class="panel-card-header">
+                        <h2 class="panel-title">Kontrol Layer Peta</h2>
+                    </div>
+                    <div class="panel-card-body panel-card-scroll-body">
+                        <div class="control-group">
+                            <span class="group-label">Peta Dasar (Basemap)</span>
+                            <div class="basemap-grid" role="radiogroup" aria-label="Pilih Basemap">
+                                <label class="basemap-option active">
+                                    <input type="radio" name="basemap" value="satellite" checked>
+                                    <span>Satelit</span>
+                                </label>
+                                <label class="basemap-option">
+                                    <input type="radio" name="basemap" value="osm">
+                                    <span>OSM</span>
+                                </label>
+                                <label class="basemap-option">
+                                    <input type="radio" name="basemap" value="positron">
+                                    <span>Terang</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="control-group">
+                            <span class="group-label">Layer Tematik</span>
+                            <ul class="layer-list">
+                                <li class="layer-item">
+                                    <label class="toggle-row">
+                                        <input type="checkbox" id="layer-orthophoto" checked>
+                                        <span class="layer-name">Orthophoto Bulanan</span>
+                                    </label>
+                                    <div class="opacity-row">
+                                        <label for="ortho-opacity">Transparansi</label>
+                                        <input type="range" id="ortho-opacity" min="0" max="100" value="100">
+                                        <span id="ortho-opacity-val">100%</span>
+                                    </div>
+                                </li>
+                                <li class="layer-item">
+                                    <label class="toggle-row">
+                                        <input type="checkbox" id="layer-panorama" checked>
+                                        <span class="layer-name">Titik Panorama 360°</span>
+                                    </label>
+                                </li>
+                                <li class="layer-item">
+                                    <label class="toggle-row">
+                                        <input type="checkbox" id="layer-centerline" checked>
+                                        <span class="layer-name">Centerline Trase Tol</span>
+                                    </label>
+                                </li>
+                                <li class="layer-item">
+                                    <label class="toggle-row">
+                                        <input type="checkbox" id="layer-batas-area" checked>
+                                        <span class="layer-name">Batas Area Penelitian</span>
+                                    </label>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 3. Legenda Peta -->
+                <section class="panel-card panel-card-scrollable card-legend">
+                    <div class="panel-card-header">
+                        <h2 class="panel-title">Legenda Peta</h2>
+                    </div>
+                    <div class="panel-card-body panel-card-scroll-body">
+                        <ul class="legend-list">
+                            <li class="legend-item">
+                                <span class="swatch swatch-point"></span>
+                                <span>Titik Panorama 360°</span>
+                            </li>
+                            <li class="legend-item">
+                                <span class="swatch swatch-cluster"></span>
+                                <span>Klaster Titik Panorama</span>
+                            </li>
+                            <li class="legend-item">
+                                <span class="swatch swatch-centerline"></span>
+                                <span>Centerline Trase Jalan Tol</span>
+                            </li>
+                            <li class="legend-item">
+                                <span class="swatch swatch-boundary"></span>
+                                <span>Batas Area Penelitian</span>
+                            </li>
+                            <li class="legend-item">
+                                <span class="swatch swatch-ortho"></span>
+                                <span>Citra Orthophoto (XYZ Tiles)</span>
+                            </li>
+                        </ul>
+                    </div>
+                </section>
+
+                <!-- 4. Panel Informasi Proyek -->
+                <section class="panel-card">
+                    <div class="panel-card-header">
+                        <h2 class="panel-title">Informasi Proyek</h2>
+                    </div>
+                    <div class="panel-card-body">
+                        <dl class="info-list">
+                            <div class="info-pair">
+                                <dt>Ruas Proyek</dt>
+                                <dd>JTTS Palembang – Betung Seksi 3</dd>
+                            </div>
+                            <div class="info-pair">
+                                <dt>Segmen STA</dt>
+                                <dd>STA 97+000 – 111+690</dd>
+                            </div>
+                            <div class="info-pair">
+                                <dt>Periode Data</dt>
+                                <dd>April – November 2026</dd>
+                            </div>
+                            <div class="info-pair">
+                                <dt>Sistem Koordinat</dt>
+                                <dd>WGS 84 (EPSG:4326)</dd>
+                            </div>
+                        </dl>
+
+                        <div class="institution-box">
+                            <div class="inst-item">
+                                <img src="04_ASSET/logo_hki.png" alt="PT Hutama Karya Infrastruktur">
+                                <span>PT Hutama Karya Infrastruktur</span>
+                            </div>
+                            <div class="inst-item">
+                                <img src="04_ASSET/logo_uin.png" alt="UIN Sulthan Thaha Saifuddin Jambi">
+                                <span>UIN Sulthan Thaha Saifuddin Jambi</span>
+                            </div>
+                        </div>
+
+                        <p class="credit-note">Penelitian &amp; Perancangan WebGIS · Aditia Pratama (2026)</p>
+                    </div>
+                </section>
+            </div>
+        </aside>
+
+        <!-- ========== AREA PETA INTERAKTIF (UTAMA) ========== -->
+        <section id="map-section" class="map-section" aria-label="Peta Interaktif WebGIS">
+            <div id="map"></div>
+
+            <!-- Tombol Utilitas Peta Mengambang -->
+            <div class="map-floating-tools">
+                <button id="btn-reset-view" class="map-tool-btn" type="button" title="Kembali ke Cakupan Koridor Proyek">
+                    <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+                        <polyline points="3 3 3 8 8 8"></polyline>
+                    </svg>
+                    <span>Reset Peta</span>
+                </button>
+            </div>
+
+            <!-- Bar Status Koordinat & Zoom -->
+            <div class="map-statusbar" aria-live="polite">
+                <span id="coord-display">Lat: -2.83051, Lon: 104.28147</span>
+                <span class="statusbar-sep">|</span>
+                <span id="zoom-display">Zoom: 14</span>
+            </div>
+        </section>
+
+        <!-- ========== PANEL PANORAMA 360° (COLLAPSIBLE) ========== -->
+        <aside id="panorama-panel" class="panorama-panel collapsed" aria-label="Penampil Panorama 360 Derajat">
+            <div class="panorama-header">
+                <div class="panorama-heading">
+                    <h2 id="pano-title" class="panorama-title">Panorama 360°</h2>
+                    <p id="pano-subtitle" class="panorama-subtitle">Belum ada titik dipilih</p>
+                </div>
+                <div class="panorama-header-actions">
+                    <button id="btn-expand-panorama" class="icon-btn icon-btn-sm" type="button" title="Perlebar / Normal Panel Panorama" aria-label="Perlebar Panel Panorama">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="15 3 21 3 21 9"></polyline>
+                            <polyline points="9 21 3 21 3 15"></polyline>
+                            <line x1="21" y1="3" x2="14" y2="10"></line>
+                            <line x1="3" y1="21" x2="10" y2="14"></line>
+                        </svg>
+                    </button>
+                    <button id="btn-close-panorama" class="icon-btn icon-btn-sm" type="button" title="Tutup Panel Panorama" aria-label="Tutup Panel Panorama">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Bilah Riwayat Ketersediaan Bulan untuk Titik Aktif (Tahap 6) -->
+            <div id="pano-history-bar" class="pano-history-bar hidden" aria-label="Riwayat Periode Titik Panorama">
+                <span class="pano-history-label">Riwayat Titik:</span>
+                <div id="pano-history-pills" class="pano-history-pills"></div>
+            </div>
+
+            <div class="panorama-body">
+                <!-- State kosong / pesan belum tersedia -->
+                <div id="panorama-empty" class="panorama-empty">
+                    <div id="panorama-empty-icon" class="empty-icon">
+                        <svg viewBox="0 0 24 24" width="42" height="42" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <ellipse cx="12" cy="12" rx="4" ry="10"></ellipse>
+                            <line x1="2" y1="12" x2="22" y2="12"></line>
+                        </svg>
+                    </div>
+                    <h3 id="panorama-empty-title">Penampil Panorama 360°</h3>
+                    <p id="panorama-empty-msg">
+                        Klik salah satu marker titik panorama pada peta untuk memuat tampilan interaktif 360°
+                        sesuai periode pengamatan yang sedang dipilih.
+                    </p>
+                    <span id="panorama-empty-hint" class="empty-hint">Drag untuk memutar · Scroll untuk zoom</span>
+                </div>
+
+                <!-- Indikator loading saat panorama sedang diunduh -->
+                <div id="panorama-loading" class="panorama-loading hidden" aria-live="polite">
+                    <div class="pano-spinner"></div>
+                    <p id="panorama-loading-text">Memuat panorama 360°...</p>
+                </div>
+
+                <!-- Kontainer Viewer Pannellum -->
+                <div id="panorama-viewer" class="panorama-viewer hidden"></div>
+            </div>
+
+            <div id="panorama-footer" class="panorama-footer hidden">
+                <div class="pano-meta-grid">
+                    <div><span>Titik (Nama_Foto)</span><strong id="pano-meta-id">—</strong></div>
+                    <div><span>Periode</span><strong id="pano-meta-month">—</strong></div>
+                    <div><span>Sisi / Offset</span><strong id="pano-meta-side">—</strong></div>
+                    <div><span>Koordinat</span><strong id="pano-meta-coord">—</strong></div>
+                </div>
+            </div>
+        </aside>
+    </main>
+
+    <!-- Leaflet JS -->
+    <script
+        src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+        crossorigin=""
+    ></script>
+    <!-- Leaflet.markercluster JS (siap untuk Tahap 4) -->
+    <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+    <!-- Pannellum JS (siap untuk Tahap 5) -->
+    <script src="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.js"></script>
+
+    <!-- App Script -->
+    <script src="05_WEBGIS/js/script.js?v=20261202-hf"></script>
+</body>
+</html>

@@ -1,0 +1,1421 @@
+/* ==========================================================================
+   WebGIS Monitoring Pembangunan Jalan Tol — JTTS Palembang–Betung Seksi 3
+   Tahap 2: Desain Antarmuka Dasar & Tata Letak Responsif
+   ========================================================================== */
+
+:root {
+    --color-primary: #0f3d6e;
+    --color-primary-dark: #0a2a4d;
+    --color-primary-soft: #e8f1fb;
+    --color-accent: #0e9f6e;
+    --color-accent-soft: #e6f7f1;
+    --color-warning: #d97706;
+
+    --bg-app: #f1f5f9;
+    --bg-panel: #ffffff;
+    --bg-subtle: #f8fafc;
+    --border-color: #e2e8f0;
+    --border-strong: #cbd5e1;
+
+    --text-main: #0f172a;
+    --text-secondary: #475569;
+    --text-muted: #64748b;
+
+    --header-height: 58px;
+    --sidebar-width: 346px;
+    --panorama-width: 44%;
+
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.08);
+    --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.12);
+    --transition: 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html,
+body {
+    height: 100%;
+    width: 100%;
+    overflow: hidden;
+    font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 14px;
+    color: var(--text-main);
+    background-color: var(--bg-app);
+    -webkit-font-smoothing: antialiased;
+}
+
+.hidden {
+    display: none !important;
+}
+
+/* ==========================================================================
+   HEADER APLIKASI
+   ========================================================================== */
+.app-header {
+    height: var(--header-height);
+    background: linear-gradient(90deg, var(--color-primary-dark) 0%, var(--color-primary) 100%);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+    gap: 16px;
+    box-shadow: 0 2px 8px rgba(10, 42, 77, 0.25);
+    position: relative;
+    z-index: 1000;
+}
+
+.header-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.brand-group {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.brand-logos {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255, 255, 255, 0.94);
+    padding: 4px 8px;
+    border-radius: var(--radius-sm);
+    flex-shrink: 0;
+}
+
+.header-logo {
+    height: 26px;
+    width: auto;
+    object-fit: contain;
+    display: block;
+}
+
+.brand-text {
+    min-width: 0;
+}
+
+.app-title {
+    font-size: 15.5px;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: 0.1px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.app-subtitle {
+    font-size: 11.5px;
+    color: rgba(255, 255, 255, 0.8);
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.header-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+}
+
+.active-period-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 12.5px;
+}
+
+.status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: #34d399;
+    box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.25);
+}
+
+.badge-label {
+    color: rgba(255, 255, 255, 0.78);
+}
+
+.icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-sm);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.08);
+    color: #ffffff;
+    cursor: pointer;
+    transition: background var(--transition), border-color var(--transition);
+    flex-shrink: 0;
+}
+
+.icon-btn:hover {
+    background: rgba(255, 255, 255, 0.18);
+}
+
+.icon-btn-sm {
+    width: 32px;
+    height: 32px;
+    border-color: var(--border-color);
+    background: var(--bg-subtle);
+    color: var(--text-secondary);
+}
+
+.icon-btn-sm:hover {
+    background: var(--border-color);
+    color: var(--text-main);
+}
+
+.header-action-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 36px;
+    padding: 0 13px;
+    border-radius: var(--radius-sm);
+    border: 1px solid rgba(255, 255, 255, 0.26);
+    background: rgba(255, 255, 255, 0.14);
+    color: #ffffff;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background var(--transition), transform 0.1s ease;
+}
+
+.header-action-btn:hover {
+    background: rgba(255, 255, 255, 0.24);
+}
+
+.header-action-btn.active {
+    background: #ffffff;
+    color: var(--color-primary-dark);
+    border-color: #ffffff;
+}
+
+/* ==========================================================================
+   WORKSPACE UTAMA
+   ========================================================================== */
+.app-workspace {
+    height: calc(100vh - var(--header-height));
+    width: 100%;
+    display: flex;
+    position: relative;
+    overflow: hidden;
+}
+
+/* ==========================================================================
+   SIDEBAR KIRI
+   ========================================================================== */
+.sidebar {
+    width: var(--sidebar-width);
+    min-width: var(--sidebar-width);
+    height: 100%;
+    background: var(--bg-app);
+    border-right: 1px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+    transition: margin-left var(--transition), opacity var(--transition);
+    z-index: 500;
+}
+
+.sidebar.collapsed {
+    margin-left: calc(var(--sidebar-width) * -1);
+    opacity: 0;
+    pointer-events: none;
+}
+
+.sidebar-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    scrollbar-width: thin;
+    scrollbar-color: #cbd5e1 transparent;
+}
+
+.sidebar-scroll::-webkit-scrollbar,
+.panel-card-scroll-body::-webkit-scrollbar {
+    width: 5px;
+    height: 5px;
+}
+
+.sidebar-scroll::-webkit-scrollbar-track,
+.panel-card-scroll-body::-webkit-scrollbar-track {
+    background: #f1f5f9;
+    border-radius: 999px;
+}
+
+.sidebar-scroll::-webkit-scrollbar-thumb,
+.panel-card-scroll-body::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 999px;
+    transition: background-color 0.18s ease;
+}
+
+.sidebar-scroll::-webkit-scrollbar-thumb:hover,
+.panel-card-scroll-body::-webkit-scrollbar-thumb:hover {
+    background: #64748b;
+}
+
+/* Kartu Panel */
+.panel-card {
+    background: var(--bg-panel);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.panel-card-scrollable {
+    display: flex;
+    flex-direction: column;
+}
+
+.panel-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    background: var(--bg-subtle);
+    border-bottom: 1px solid var(--border-color);
+    flex-shrink: 0;
+}
+
+.panel-card-scrollable .panel-card-header {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+}
+
+.panel-title {
+    font-size: 12.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.45px;
+    color: var(--color-primary-dark);
+}
+
+.panel-tag {
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--color-primary-soft);
+    color: var(--color-primary);
+}
+
+.panel-card-body {
+    padding: 12px 14px;
+}
+
+.panel-card-scroll-body {
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #cbd5e1 #f1f5f9;
+    padding-right: 10px;
+}
+
+.card-layers,
+.card-layers .panel-card-scroll-body {
+    max-height: none;
+    height: auto;
+    overflow: visible;
+}
+
+.card-layers .panel-card-header {
+    position: static;
+    border-radius: var(--radius-md) var(--radius-md) 0 0;
+}
+
+.card-layers .panel-card-scroll-body {
+    padding-right: 14px;
+}
+
+.card-legend .panel-card-scroll-body {
+    max-height: clamp(120px, 20vh, 190px);
+}
+
+/* Kontrol Periode / History (Dropdown + Tombol Navigasi) */
+.period-nav {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.step-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--bg-panel);
+    color: var(--color-primary-dark);
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background var(--transition), border-color var(--transition), color var(--transition);
+    flex-shrink: 0;
+}
+
+.step-btn:hover:not(:disabled) {
+    background: var(--color-primary-soft);
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+}
+
+.step-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.period-select {
+    flex: 1;
+    min-width: 0;
+    height: 34px;
+    padding: 0 32px 0 11px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background-color: var(--bg-panel);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%230f3d6e' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    background-size: 14px 14px;
+    color: var(--color-primary-dark);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    outline: none;
+    transition: border-color var(--transition), box-shadow var(--transition), background-color var(--transition);
+}
+
+.period-select:hover {
+    border-color: var(--color-primary);
+    background-color: var(--bg-subtle);
+}
+
+.period-select:focus {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px rgba(15, 61, 110, 0.14);
+}
+
+.period-meta {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--border-color);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+
+.meta-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.meta-label {
+    font-size: 11px;
+    color: var(--text-muted);
+}
+
+.meta-value {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-main);
+}
+
+.badge-ready {
+    color: var(--color-accent);
+}
+
+.badge-muted {
+    color: var(--text-muted);
+}
+
+.badge-error {
+    color: #dc2626;
+}
+
+/* Custom Leaflet Popup Styling */
+.leaflet-popup-content-wrapper {
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-md);
+    font-family: inherit;
+}
+
+.leaflet-popup-content {
+    margin: 10px 13px;
+    font-size: 12.5px;
+    line-height: 1.45;
+    color: var(--text-main);
+}
+
+.map-popup-title {
+    font-weight: 700;
+    color: var(--color-primary-dark);
+    margin-bottom: 4px;
+    font-size: 13px;
+}
+
+.map-popup-row {
+    color: var(--text-secondary);
+    font-size: 12px;
+}
+
+.map-popup-grid {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 3px 10px;
+    margin-top: 6px;
+    font-size: 12px;
+}
+
+.map-popup-grid .lbl {
+    color: var(--text-muted);
+}
+
+.map-popup-grid .val {
+    color: var(--text-main);
+    font-weight: 600;
+    text-align: right;
+}
+
+.map-popup-badge {
+    display: inline-block;
+    margin-top: 8px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    background: var(--color-accent-soft);
+    color: var(--color-accent);
+}
+
+/* ==========================================================================
+   MARKER PANORAMA & LEAFLET.MARKERCLUSTER (TAHAP 4)
+   Ukuran marker proporsional terhadap tingkat zoom via kelas di #map
+   ========================================================================== */
+.pano-marker-wrapper {
+    background: transparent;
+    border: none;
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+}
+
+.pano-marker-dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: #0284c7;
+    border: 2px solid #ffffff;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.45), 0 0 0 1px rgba(2, 132, 199, 0.65);
+    transition: transform 0.14s ease, background-color 0.14s ease, width 0.14s ease, height 0.14s ease;
+}
+
+#map.zoom-tier-sm .pano-marker-dot {
+    width: 9px;
+    height: 9px;
+    border-width: 1.5px;
+}
+
+#map.zoom-tier-md .pano-marker-dot {
+    width: 12px;
+    height: 12px;
+    border-width: 2px;
+}
+
+#map.zoom-tier-lg .pano-marker-dot {
+    width: 15px;
+    height: 15px;
+    border-width: 2.5px;
+}
+
+.pano-marker-wrapper:hover .pano-marker-dot {
+    transform: scale(1.28);
+    background: #0369a1;
+}
+
+.pano-marker-wrapper.is-selected .pano-marker-dot {
+    background: #ea580c;
+    border-color: #ffffff;
+    transform: scale(1.38);
+    box-shadow: 0 0 0 4px rgba(234, 88, 12, 0.35), 0 2px 6px rgba(15, 23, 42, 0.45);
+}
+
+/* Custom Cluster Icon (selaras dengan tema WebGIS & Legenda) */
+.pano-cluster {
+    background: transparent;
+    border: none;
+}
+
+.pano-cluster-badge {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 12px;
+    color: #ffffff;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.28);
+    transition: transform 0.15s ease;
+}
+
+.pano-cluster:hover .pano-cluster-badge {
+    transform: scale(1.08);
+}
+
+.pano-cluster-sm .pano-cluster-badge {
+    background: rgba(14, 159, 110, 0.9);
+    border: 4px solid rgba(14, 159, 110, 0.28);
+}
+
+.pano-cluster-md .pano-cluster-badge {
+    background: rgba(2, 132, 199, 0.9);
+    border: 5px solid rgba(2, 132, 199, 0.28);
+}
+
+.pano-cluster-lg .pano-cluster-badge {
+    background: rgba(15, 61, 110, 0.92);
+    border: 5px solid rgba(15, 61, 110, 0.28);
+}
+
+.pano-tooltip {
+    background: rgba(15, 23, 42, 0.88);
+    color: #ffffff;
+    border: none;
+    border-radius: 4px;
+    padding: 3px 7px;
+    font-size: 11.5px;
+    font-weight: 600;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.25);
+}
+
+.pano-tooltip::before {
+    border-top-color: rgba(15, 23, 42, 0.88) !important;
+}
+
+/* Kontrol Layer */
+.control-group + .control-group {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border-color);
+}
+
+.group-label {
+    display: block;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+}
+
+.basemap-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+}
+
+.basemap-option {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 7px 6px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    background: var(--bg-subtle);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all var(--transition);
+}
+
+.basemap-option input {
+    display: none;
+}
+
+.basemap-option:hover {
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+}
+
+.basemap-option.active {
+    background: var(--color-primary-soft);
+    border-color: var(--color-primary);
+    color: var(--color-primary-dark);
+}
+
+.layer-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.layer-item {
+    padding: 6px 8px;
+    border-radius: var(--radius-sm);
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-color);
+}
+
+.toggle-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--text-main);
+}
+
+.toggle-row input[type="checkbox"] {
+    width: 15px;
+    height: 15px;
+    accent-color: var(--color-primary);
+    cursor: pointer;
+}
+
+.opacity-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 7px;
+    padding-top: 6px;
+    border-top: 1px dashed var(--border-color);
+    font-size: 11px;
+    color: var(--text-muted);
+    min-width: 0;
+}
+
+.opacity-row label {
+    flex-shrink: 0;
+}
+
+.opacity-row input[type="range"] {
+    flex: 1;
+    min-width: 0;
+    width: 100%;
+    accent-color: var(--color-primary);
+    cursor: pointer;
+}
+
+.opacity-row span {
+    flex-shrink: 0;
+    min-width: 34px;
+    text-align: right;
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+/* Legenda Peta */
+.legend-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12.5px;
+    color: var(--text-secondary);
+}
+
+.swatch {
+    width: 22px;
+    height: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.swatch-point {
+    width: 12px;
+    height: 12px;
+    margin: 0 5px;
+    border-radius: 50%;
+    background: #0284c7;
+    border: 2px solid #ffffff;
+    box-shadow: 0 0 0 1.5px #0284c7;
+}
+
+.swatch-cluster {
+    width: 16px;
+    height: 16px;
+    margin: 0 3px;
+    border-radius: 50%;
+    background: rgba(14, 159, 110, 0.85);
+    border: 3px solid rgba(14, 159, 110, 0.28);
+}
+
+.swatch-centerline {
+    height: 3px;
+    background: #ef4444;
+    border-radius: 2px;
+}
+
+.swatch-boundary {
+    height: 12px;
+    border: 2px dashed #f59e0b;
+    background: rgba(245, 158, 11, 0.12);
+    border-radius: 2px;
+}
+
+.swatch-ortho {
+    height: 12px;
+    background: linear-gradient(135deg, #4b5563 0%, #9ca3af 50%, #374151 100%);
+    border: 1px solid #64748b;
+    border-radius: 2px;
+}
+
+/* Informasi Proyek */
+.info-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.info-pair {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 6px;
+    font-size: 11.8px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.info-pair dt {
+    color: var(--text-muted);
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.info-pair dd {
+    font-weight: 600;
+    color: var(--text-main);
+    text-align: right;
+    white-space: nowrap;
+}
+
+.institution-box {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 12px;
+    padding: 10px;
+    border-radius: var(--radius-sm);
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-color);
+}
+
+.inst-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 6px;
+}
+
+.inst-item img {
+    height: 38px;
+    width: auto;
+    object-fit: contain;
+}
+
+.inst-item span {
+    font-size: 10.5px;
+    line-height: 1.3;
+    color: var(--text-secondary);
+    font-weight: 500;
+}
+
+.credit-note {
+    margin-top: 10px;
+    text-align: center;
+    font-size: 11px;
+    color: var(--text-muted);
+}
+
+/* ==========================================================================
+   AREA PETA INTERAKTIF (UTAMA)
+   ========================================================================== */
+.map-section {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    position: relative;
+    background: #dbe3ec;
+}
+
+#map {
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+}
+
+.map-floating-tools {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    z-index: 450;
+    display: flex;
+    gap: 8px;
+}
+
+.map-tool-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 11px;
+    border-radius: var(--radius-sm);
+    border: 1px solid rgba(15, 23, 42, 0.14);
+    background: rgba(255, 255, 255, 0.94);
+    color: var(--text-main);
+    font-size: 12px;
+    font-weight: 600;
+    box-shadow: var(--shadow-sm);
+    cursor: pointer;
+    transition: background var(--transition), transform 0.1s ease;
+}
+
+.map-tool-btn:hover {
+    background: #ffffff;
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+}
+
+.map-statusbar {
+    position: absolute;
+    bottom: 10px;
+    left: 12px;
+    z-index: 450;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 11px;
+    border-radius: var(--radius-sm);
+    background: rgba(15, 23, 42, 0.78);
+    color: #f8fafc;
+    font-size: 11.5px;
+    font-family: Consolas, "Courier New", monospace;
+    backdrop-filter: blur(4px);
+    pointer-events: none;
+}
+
+.statusbar-sep {
+    opacity: 0.45;
+}
+
+/* ==========================================================================
+   PANEL PANORAMA 360° (KANAN, COLLAPSIBLE)
+   ========================================================================== */
+.panorama-panel {
+    width: var(--panorama-width);
+    min-width: 380px;
+    max-width: 680px;
+    height: 100%;
+    background: var(--bg-panel);
+    border-left: 1px solid var(--border-color);
+    box-shadow: -4px 0 16px rgba(15, 23, 42, 0.08);
+    display: flex;
+    flex-direction: column;
+    transition: width var(--transition), min-width var(--transition), opacity var(--transition);
+    z-index: 500;
+}
+
+.panorama-panel.collapsed {
+    width: 0;
+    min-width: 0;
+    border-left-width: 0;
+    opacity: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.panorama-panel.expanded {
+    width: 60%;
+    max-width: 960px;
+}
+
+.panorama-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.panorama-loading {
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    background: rgba(15, 23, 42, 0.78);
+    backdrop-filter: blur(3px);
+    color: #f8fafc;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.pano-spinner {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 3px solid rgba(255, 255, 255, 0.22);
+    border-top-color: #38bdf8;
+    animation: pano-spin 0.8s linear infinite;
+}
+
+@keyframes pano-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.empty-icon.is-warning {
+    background: #fef3c7;
+    color: #d97706;
+}
+
+.map-popup-action-btn {
+    display: block;
+    width: 100%;
+    margin-top: 9px;
+    padding: 6px 10px;
+    border: none;
+    border-radius: var(--radius-sm);
+    background: var(--color-primary);
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background var(--transition);
+}
+
+.map-popup-action-btn:hover {
+    background: var(--color-primary-dark);
+}
+
+/* ==========================================================================
+   FITUR HISTORY, TIMELINE SLIDER, PENCARIAN STA & RIWAYAT TITIK (TAHAP 6)
+   ========================================================================== */
+.history-play-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--color-primary);
+    background: var(--color-primary-soft);
+    color: var(--color-primary-dark);
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all var(--transition);
+}
+
+.history-play-btn:hover {
+    background: var(--color-primary);
+    color: #ffffff;
+}
+
+.history-play-btn.is-playing {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+    color: #ffffff;
+}
+
+.timeline-slider-wrap {
+    margin-top: 9px;
+    padding: 0 2px;
+}
+
+.history-slider {
+    width: 100%;
+    accent-color: var(--color-primary);
+    cursor: pointer;
+    height: 5px;
+}
+
+.search-box-wrap {
+    margin-top: 11px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--border-color);
+    position: relative;
+}
+
+.search-input-row {
+    display: flex;
+    align-items: center;
+}
+
+.sta-search-input {
+    width: 100%;
+    height: 33px;
+    padding: 0 10px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--bg-panel);
+    color: var(--text-main);
+    font-size: 12.5px;
+    outline: none;
+    transition: border-color var(--transition), box-shadow var(--transition);
+}
+
+.sta-search-input:focus {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px rgba(15, 61, 110, 0.12);
+}
+
+.search-results {
+    list-style: none;
+    margin-top: 5px;
+    max-height: 210px;
+    overflow-y: auto;
+    background: var(--bg-panel);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-md);
+}
+
+.search-result-item {
+    padding: 7px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12px;
+    cursor: pointer;
+    border-bottom: 1px solid #f1f5f9;
+    transition: background 0.12s ease;
+}
+
+.search-result-item:last-child {
+    border-bottom: none;
+}
+
+.search-result-item:hover {
+    background: var(--color-primary-soft);
+}
+
+.search-result-name {
+    font-weight: 600;
+    color: var(--text-main);
+}
+
+.search-result-badges {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+}
+
+.sr-tag {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 6px;
+    border-radius: 999px;
+}
+
+.sr-tag-active {
+    background: var(--color-accent-soft);
+    color: var(--color-accent);
+}
+
+.sr-tag-other {
+    background: #f1f5f9;
+    color: var(--text-muted);
+}
+
+.search-result-empty {
+    padding: 9px 10px;
+    font-size: 12px;
+    color: var(--text-muted);
+    text-align: center;
+}
+
+/* Bilah Riwayat Titik di Panel Panorama */
+.pano-history-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    background: #ffffff;
+    border-bottom: 1px solid var(--border-color);
+    flex-shrink: 0;
+    flex-wrap: wrap;
+}
+
+.pano-history-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+}
+
+.pano-history-pills {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex: 1;
+    flex-wrap: wrap;
+}
+
+.pano-month-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 9px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 600;
+    border: 1px solid var(--border-color);
+    background: var(--bg-subtle);
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.pano-month-btn.is-available {
+    border-color: rgba(14, 159, 110, 0.45);
+    background: var(--color-accent-soft);
+    color: #065f46;
+}
+
+.pano-month-btn.is-available:hover {
+    border-color: var(--color-accent);
+    background: #d1fae5;
+}
+
+.pano-month-btn.is-unavailable {
+    border-style: dashed;
+    opacity: 0.6;
+}
+
+.pano-month-btn.is-unavailable:hover {
+    opacity: 0.9;
+}
+
+.pano-month-btn.is-current {
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+    color: #ffffff;
+    opacity: 1;
+    box-shadow: 0 2px 6px rgba(15, 61, 110, 0.25);
+}
+
+.pano-month-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.panorama-header {
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--border-color);
+    background: var(--bg-subtle);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-shrink: 0;
+}
+
+.panorama-heading {
+    min-width: 0;
+}
+
+.panorama-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--color-primary-dark);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.panorama-subtitle {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    margin-top: 2px;
+}
+
+.panorama-body {
+    flex: 1;
+    position: relative;
+    background: #0f172a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.panorama-empty {
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(160deg, #f8fafc 0%, #eef3f8 100%);
+    padding: 28px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 12px;
+}
+
+.empty-icon {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background: var(--color-primary-soft);
+    color: var(--color-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.panorama-empty h3 {
+    font-size: 16px;
+    color: var(--color-primary-dark);
+}
+
+.panorama-empty p {
+    max-width: 300px;
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--text-secondary);
+}
+
+.empty-hint {
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: #ffffff;
+    border: 1px solid var(--border-color);
+    color: var(--text-muted);
+}
+
+.panorama-viewer {
+    width: 100%;
+    height: 100%;
+}
+
+.panorama-footer {
+    padding: 10px 14px;
+    background: var(--bg-subtle);
+    border-top: 1px solid var(--border-color);
+    flex-shrink: 0;
+}
+
+.pano-meta-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px 12px;
+    font-size: 12px;
+}
+
+.pano-meta-grid span {
+    display: block;
+    font-size: 10.5px;
+    color: var(--text-muted);
+}
+
+.pano-meta-grid strong {
+    color: var(--text-main);
+    font-weight: 600;
+}
+
+/* ==========================================================================
+   RESPONSIF LAPTOP & LAYAR MENENGAH
+   ========================================================================== */
+@media (max-width: 1280px) {
+    :root {
+        --sidebar-width: 328px;
+        --panorama-width: 46%;
+    }
+}
+
+@media (max-height: 780px) {
+    .sidebar-scroll {
+        padding: 10px;
+        gap: 10px;
+    }
+    .card-legend .panel-card-scroll-body {
+        max-height: 135px;
+    }
+}
+
+@media (max-width: 960px) {
+    .app-subtitle {
+        display: none;
+    }
+    .active-period-badge .badge-label {
+        display: none;
+    }
+    .sidebar {
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        box-shadow: var(--shadow-md);
+    }
+    .panorama-panel {
+        position: absolute;
+        right: 0;
+        top: 0;
+        bottom: 0;
+        width: 85%;
+        min-width: 300px;
+        max-width: 520px;
+    }
+}

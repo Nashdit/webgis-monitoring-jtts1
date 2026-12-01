@@ -1,0 +1,28 @@
+# Data media berat (dihosting di Hugging Face Datasets)
+02_ORTHOPHOTO/
+03_PANORAMA/
+
+# Referensi ekspor lama QGIS2Web
+00_SELURUH_HASIL_QGIS2WEB/
+
+# Cache & lingkungan kerja lokal
+.cache/
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Dokumen, video pengujian, proyek QGIS, arsip, & raster mentah
+*.docx
+*.mp4
+*.webm
+*.qgz
+*.qgs
+*.zip
+*.tif
+*.tiff
+*.ecw
+
+# File metadata sistem operasi
+.DS_Store
+Thumbs.db
