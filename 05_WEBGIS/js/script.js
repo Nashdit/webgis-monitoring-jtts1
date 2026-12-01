@@ -64,7 +64,8 @@ const APP_CONFIG = {
         maxNativeZoom: 19,
         minZoom: 12,
         maxZoom: 20,
-        transparentTileUrl: "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7",
+        // PNG transparan 1x1 px (data URI) agar ubin kosong tidak memicu ikon error berulang
+        transparentTileUrl: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=",
         boundsByMonth: {
             April: [[-2.834874, 104.214039], [-2.826151, 104.348909]],
             Mei: [[-2.834749, 104.214358], [-2.826224, 104.348785]],
@@ -189,6 +190,9 @@ function initMap() {
         layers: [AppState.basemaps[AppState.activeBasemapKey]],
         zoomControl: true,
         preferCanvas: true,
+        fadeAnimation: false,
+        wheelDebounceTime: 80,
+        wheelPxPerZoomLevel: 90,
     });
 
     map.createPane("orthophotoPane").style.zIndex = 300;
@@ -475,10 +479,10 @@ async function loadBatasAreaLayer() {
         const bounds = strokeLayer.getBounds();
         if (bounds.isValid()) {
             AppState.corridorBounds = bounds;
-            // Bounding box batas_area.geojson + padding tipis untuk membatasi request tile orthophoto
+            // Bounding box batas_area.geojson + padding ~0.002° untuk membatasi request tile orthophoto
             AppState.orthophotoBounds = L.latLngBounds(
-                [bounds.getSouth() - 0.0018, bounds.getWest() - 0.0020],
-                [bounds.getNorth() + 0.0018, bounds.getEast() + 0.0020]
+                [bounds.getSouth() - 0.002, bounds.getWest() - 0.002],
+                [bounds.getNorth() + 0.002, bounds.getEast() + 0.002]
             );
         }
     } catch (err) {
@@ -548,18 +552,13 @@ function createClusterGroup() {
         chunkedLoading: true,
         chunkInterval: 100,
         chunkDelay: 20,
+        animateAddingMarkers: false,
         removeOutsideVisibleBounds: true,
         showCoverageOnHover: false,
         zoomToBoundsOnClick: true,
         spiderfyOnMaxZoom: true,
-        disableClusteringAtZoom: 19,
-        maxClusterRadius: (zoom) => {
-            if (zoom <= 14) return 56;
-            if (zoom === 15) return 46;
-            if (zoom === 16) return 36;
-            if (zoom === 17) return 24;
-            return 14;
-        },
+        maxClusterRadius: 45,
+        disableClusteringAtZoom: 17,
         iconCreateFunction: (cluster) => {
             const count = cluster.getChildCount();
             let tierClass = "pano-cluster-sm";
@@ -819,6 +818,9 @@ function captureCurrentCameraView() {
 }
 
 function destroyPanoramaViewer() {
+    const viewerEl = document.getElementById("panorama-viewer");
+    const existingCanvases = viewerEl ? Array.from(viewerEl.querySelectorAll("canvas")) : [];
+
     if (AppState.panoViewer) {
         try {
             AppState.panoViewer.destroy();
@@ -827,7 +829,18 @@ function destroyPanoramaViewer() {
         }
         AppState.panoViewer = null;
     }
-    const viewerEl = document.getElementById("panorama-viewer");
+
+    // Pastikan konteks WebGL dilepas tuntas agar tidak pernah menumpuk saat buka-tutup banyak titik
+    for (const canvas of existingCanvases) {
+        try {
+            const gl = canvas.getContext("webgl2") || canvas.getContext("webgl") || canvas.getContext("experimental-webgl");
+            const ext = gl && gl.getExtension("WEBGL_lose_context");
+            if (ext) ext.loseContext();
+        } catch (_err) {
+            // abaikan jika konteks sudah dilepas oleh viewer.destroy()
+        }
+    }
+
     if (viewerEl) {
         viewerEl.innerHTML = "";
         viewerEl.classList.add("hidden");
@@ -1305,9 +1318,12 @@ function focusAndOpenPointByName(namaFoto) {
    9. MEMUAT INDEKS PANORAMA (05_WEBGIS/data/panorama_index.json)
    ========================================================================== */
 async function loadPanoramaIndex() {
+    if (AppState.panoramaIndex) {
+        return AppState.panoramaIndex;
+    }
     const countEl = document.getElementById("meta-pano-count");
     try {
-        const res = await fetch(APP_CONFIG.paths.panoramaIndex, { cache: "no-store" });
+        const res = await fetch(APP_CONFIG.paths.panoramaIndex);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const idxData = await res.json();
         AppState.panoramaIndex = idxData;
@@ -1322,9 +1338,11 @@ async function loadPanoramaIndex() {
                 AppState.monthsByPointName.get(pointName).add(monthName);
             }
         }
+        return idxData;
     } catch (err) {
         console.warn("Indeks panorama belum termuat:", err);
         if (countEl) countEl.textContent = "Belum tersedia";
+        return null;
     }
 }
 
