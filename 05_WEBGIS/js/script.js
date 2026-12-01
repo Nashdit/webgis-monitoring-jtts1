@@ -105,8 +105,10 @@ const AppState = {
     featureByName: new Map(),
     monthsByPointName: new Map(), // Nama_Foto -> Set<string> bulan yang tersedia
 
-    // Cache layer per bulan untuk perpindahan periode instan (Tahap 7)
-    orthophotoCache: {},
+    // State peta, bounds dinamis dari batas_area.geojson, & cache klaster
+    orthophotoBounds: null,
+    boundaryCanvasRenderer: null,
+    centerlineCanvasRenderer: null,
     clusterCache: {}, // monthName -> { group, markersByName, count }
     activeMarkersByName: new Map(),
     layers: {
@@ -129,7 +131,7 @@ const AppState = {
     activePanoName: null,
     panoViewer: null,
     panoLoadToken: 0,
-    panoFetchController: null,
+    mapLoadingTimerId: null,
     historyTimerId: null,
     searchDebounceId: null,
     coordRafPending: false,
@@ -158,17 +160,23 @@ function initMap() {
         satellite: L.tileLayer("https://mt1.google.com/vt/lyrs=s&x={x}&y={y}&z={z}", {
             attribution: "Imagery &copy; Google Satellite",
             maxZoom: 20,
+            keepBuffer: 1,
+            updateWhenIdle: true,
             updateWhenZooming: false,
         }),
         osm: L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
             attribution: "&copy; OpenStreetMap contributors",
             maxZoom: 19,
+            keepBuffer: 1,
+            updateWhenIdle: true,
             updateWhenZooming: false,
         }),
         positron: L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}", {
             attribution: "Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ",
             maxNativeZoom: 16,
             maxZoom: 19,
+            keepBuffer: 1,
+            updateWhenIdle: true,
             updateWhenZooming: false,
         }),
     };
@@ -186,6 +194,10 @@ function initMap() {
     map.createPane("orthophotoPane").style.zIndex = 300;
     map.createPane("boundaryPane").style.zIndex = 410;
     map.createPane("centerlinePane").style.zIndex = 420;
+
+    // Renderer Canvas khusus per pane agar layer vektor (batas area & centerline) ringan dan tetap sesuai z-index
+    AppState.boundaryCanvasRenderer = L.canvas({ pane: "boundaryPane", padding: 0.35 });
+    AppState.centerlineCanvasRenderer = L.canvas({ pane: "centerlinePane", padding: 0.35 });
 
     L.control.scale({
         position: "bottomright",
@@ -243,16 +255,46 @@ function switchBasemap(key) {
 }
 
 /* ==========================================================================
-   3. INTEGRASI ORTHOPHOTO XYZ TILES BULANAN (CACHED & OPTIMIZED)
+   3. INTEGRASI ORTHOPHOTO XYZ TILES BULANAN (BOUNDS-CLAMPED & MEMORY-SAFE)
    ========================================================================== */
-function getOrCreateOrthophotoLayer(monthName) {
-    if (AppState.orthophotoCache[monthName]) {
-        return AppState.orthophotoCache[monthName];
+function setMapLoading(isLoading, message = "Memuat orthophoto...") {
+    const badgeEl = document.getElementById("map-loading-badge");
+    const textEl = document.getElementById("map-loading-text");
+
+    if (AppState.mapLoadingTimerId !== null) {
+        clearTimeout(AppState.mapLoadingTimerId);
+        AppState.mapLoadingTimerId = null;
     }
 
-    const bounds = APP_CONFIG.orthophoto.boundsByMonth[monthName];
-    if (!bounds) return null;
+    if (textEl && isLoading) {
+        textEl.textContent = message;
+    }
+    if (badgeEl) {
+        badgeEl.classList.toggle("hidden", !isLoading);
+    }
 
+    // Pengaman otomatis agar indikator tidak pernah terjebak tampil jika koneksi lambat/terputus
+    if (isLoading) {
+        AppState.mapLoadingTimerId = setTimeout(() => {
+            if (badgeEl) badgeEl.classList.add("hidden");
+            AppState.mapLoadingTimerId = null;
+        }, 12000);
+    }
+}
+
+function getEffectiveOrthophotoBounds(monthName) {
+    const monthBoundsRaw = APP_CONFIG.orthophoto.boundsByMonth[monthName];
+    if (AppState.orthophotoBounds && AppState.orthophotoBounds.isValid()) {
+        return AppState.orthophotoBounds;
+    }
+    return monthBoundsRaw ? L.latLngBounds(monthBoundsRaw) : L.latLngBounds(APP_CONFIG.defaultBounds);
+}
+
+function createOrthophotoLayer(monthName) {
+    const monthBoundsRaw = APP_CONFIG.orthophoto.boundsByMonth[monthName];
+    if (!monthBoundsRaw) return null;
+
+    const bounds = getEffectiveOrthophotoBounds(monthName);
     const tileUrl = `${APP_CONFIG.paths.orthophotoBase}/${encodePathSegmentSafe(monthName)}/{z}/{x}/{y}.png`;
     const layer = L.tileLayer(tileUrl, {
         pane: "orthophotoPane",
@@ -264,13 +306,25 @@ function getOrCreateOrthophotoLayer(monthName) {
         maxNativeZoom: APP_CONFIG.orthophoto.maxNativeZoom,
         bounds: bounds,
         opacity: AppState.orthoOpacity,
-        keepBuffer: 2,
+        keepBuffer: 1,
+        updateWhenIdle: true,
         updateWhenZooming: false,
         errorTileUrl: APP_CONFIG.orthophoto.transparentTileUrl,
         attribution: `Orthophoto ${monthName} ${APP_CONFIG.yearLabel}`,
     });
 
-    AppState.orthophotoCache[monthName] = layer;
+    layer.on("loading", () => {
+        if (AppState.layers.orthophoto === layer && AppState.layerVisibility.orthophoto) {
+            setMapLoading(true, `Memuat orthophoto ${monthName} ${APP_CONFIG.yearLabel}...`);
+        }
+    });
+
+    layer.on("load", () => {
+        if (AppState.layers.orthophoto === layer) {
+            setMapLoading(false);
+        }
+    });
+
     return layer;
 }
 
@@ -278,18 +332,22 @@ function updateOrthophotoLayer(monthName) {
     const map = AppState.map;
     if (!map) return;
 
-    if (AppState.layers.orthophoto && map.hasLayer(AppState.layers.orthophoto)) {
-        map.removeLayer(AppState.layers.orthophoto);
+    // Hapus penuh layer orthophoto bulan sebelumnya dari peta & lepas event agar memori tidak menumpuk
+    if (AppState.layers.orthophoto) {
+        const prevLayer = AppState.layers.orthophoto;
+        prevLayer.off("loading load");
+        if (map.hasLayer(prevLayer)) {
+            map.removeLayer(prevLayer);
+        }
+        AppState.layers.orthophoto = null;
     }
+    setMapLoading(false);
 
-    const nextLayer = getOrCreateOrthophotoLayer(monthName);
+    const nextLayer = createOrthophotoLayer(monthName);
     AppState.layers.orthophoto = nextLayer;
 
-    if (nextLayer) {
-        nextLayer.setOpacity(AppState.orthoOpacity);
-        if (AppState.layerVisibility.orthophoto) {
-            nextLayer.addTo(map);
-        }
+    if (nextLayer && AppState.layerVisibility.orthophoto) {
+        nextLayer.addTo(map);
     }
 
     updateOrthoStatusUI();
@@ -389,12 +447,14 @@ async function loadBatasAreaLayer() {
 
         const haloLayer = L.geoJSON(geojson, {
             pane: "boundaryPane",
+            renderer: AppState.boundaryCanvasRenderer,
             interactive: false,
             style: { color: "#0f172a", weight: 4.5, opacity: 0.45 },
         });
 
         const strokeLayer = L.geoJSON(geojson, {
             pane: "boundaryPane",
+            renderer: AppState.boundaryCanvasRenderer,
             style: { color: "#f59e0b", weight: 2.5, opacity: 0.95, dashArray: "8, 5" },
             onEachFeature: (_feature, layer) => {
                 layer.bindPopup(
@@ -415,6 +475,11 @@ async function loadBatasAreaLayer() {
         const bounds = strokeLayer.getBounds();
         if (bounds.isValid()) {
             AppState.corridorBounds = bounds;
+            // Bounding box batas_area.geojson + padding tipis untuk membatasi request tile orthophoto
+            AppState.orthophotoBounds = L.latLngBounds(
+                [bounds.getSouth() - 0.0018, bounds.getWest() - 0.0020],
+                [bounds.getNorth() + 0.0018, bounds.getEast() + 0.0020]
+            );
         }
     } catch (err) {
         console.error("Gagal memuat batas_area.geojson:", err);
@@ -435,12 +500,14 @@ async function loadCenterlineLayer() {
 
         const haloLayer = L.geoJSON(geojson, {
             pane: "centerlinePane",
+            renderer: AppState.centerlineCanvasRenderer,
             interactive: false,
             style: { color: "#ffffff", weight: 5, opacity: 0.7, lineCap: "round" },
         });
 
         const lineLayer = L.geoJSON(geojson, {
             pane: "centerlinePane",
+            renderer: AppState.centerlineCanvasRenderer,
             style: { color: "#ef4444", weight: 2.8, opacity: 0.95, lineCap: "round" },
             onEachFeature: (feature, layer) => {
                 const props = feature.properties || {};
@@ -481,6 +548,7 @@ function createClusterGroup() {
         chunkedLoading: true,
         chunkInterval: 100,
         chunkDelay: 20,
+        removeOutsideVisibleBounds: true,
         showCoverageOnHover: false,
         zoomToBoundsOnClick: true,
         spiderfyOnMaxZoom: true,
@@ -750,19 +818,7 @@ function captureCurrentCameraView() {
     }
 }
 
-function abortPendingPanoramaFetch() {
-    if (AppState.panoFetchController) {
-        try {
-            AppState.panoFetchController.abort();
-        } catch (_err) {
-            // abaikan
-        }
-        AppState.panoFetchController = null;
-    }
-}
-
 function destroyPanoramaViewer() {
-    abortPendingPanoramaFetch();
     if (AppState.panoViewer) {
         try {
             AppState.panoViewer.destroy();
@@ -923,33 +979,7 @@ async function openPanoramaForFeature(feature, monthName, options = {}) {
     const emptyEl = document.getElementById("panorama-empty");
     const viewerEl = document.getElementById("panorama-viewer");
     if (emptyEl) emptyEl.classList.add("hidden");
-    setPanoramaLoading(true, `Memuat ${namaFoto} (${monthName} ${APP_CONFIG.yearLabel})...`);
-
-    const controller = new AbortController();
-    AppState.panoFetchController = controller;
-
-    try {
-        const headRes = await fetch(entry.url, { method: "HEAD", mode: "cors", signal: controller.signal });
-        if (loadToken !== AppState.panoLoadToken) return;
-        if (!headRes.ok) {
-            throw new Error(`HTTP ${headRes.status}`);
-        }
-    } catch (err) {
-        if (err && err.name === "AbortError") return;
-        if (loadToken !== AppState.panoLoadToken) return;
-        console.warn(`[Pannellum] File tidak ditemukan: ${entry.url}`, err);
-        showPanoramaEmptyState({
-            title: "File Panorama Tidak Ditemukan",
-            message: `Panorama "${namaFoto}" pada periode ${monthName} ${APP_CONFIG.yearLabel} tidak dapat dimuat dari server media.`,
-            hint: "Pastikan koneksi internet aktif dan berkas tersedia pada Hugging Face Datasets.",
-            isWarning: true,
-        });
-        return;
-    } finally {
-        if (AppState.panoFetchController === controller) {
-            AppState.panoFetchController = null;
-        }
-    }
+    setPanoramaLoading(true, `Memuat panorama ${namaFoto} (${monthName} ${APP_CONFIG.yearLabel})...`);
 
     if (typeof pannellum === "undefined") {
         showPanoramaEmptyState({
@@ -1054,6 +1084,7 @@ function toggleOverlayLayer(key, isVisible) {
     }
 
     if (key === "orthophoto") {
+        if (!isVisible) setMapLoading(false);
         updateOrthoStatusUI();
     }
 }
@@ -1551,8 +1582,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     initPeriodControls();
     initUIEvents();
     warnIfFileProtocol();
-    setActiveMonth(APP_CONFIG.defaultMonth);
 
+    // Muat GeoJSON (termasuk batas_area.geojson untuk bounds orthophoto) & indeks panorama terlebih dahulu
     await Promise.all([
         loadBatasAreaLayer(),
         loadCenterlineLayer(),
@@ -1560,5 +1591,6 @@ document.addEventListener("DOMContentLoaded", async () => {
         loadPanoramaIndex(),
     ]);
 
-    renderPanoramaMarkersForMonth(AppState.activeMonth);
+    // Aktifkan bulan awal setelah bounds batas_area & indeks panorama siap agar tidak ada request tile berlebih
+    setActiveMonth(APP_CONFIG.defaultMonth);
 });

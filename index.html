@@ -28,7 +28,7 @@
     >
 
     <!-- App Stylesheet -->
-    <link rel="stylesheet" href="05_WEBGIS/css/style.css?v=20261201-root">
+    <link rel="stylesheet" href="05_WEBGIS/css/style.css?v=20261202-perf">
 </head>
 <body>
     <!-- ================= HEADER APLIKASI ================= -->
@@ -285,6 +285,12 @@
         <section id="map-section" class="map-section" aria-label="Peta Interaktif WebGIS">
             <div id="map"></div>
 
+            <!-- Indikator Loading Tile Orthophoto -->
+            <div id="map-loading-badge" class="map-loading-badge hidden" role="status" aria-live="polite">
+                <span class="map-loading-spinner" aria-hidden="true"></span>
+                <span id="map-loading-text">Memuat orthophoto...</span>
+            </div>
+
             <!-- Tombol Utilitas Peta Mengambang -->
             <div class="map-floating-tools">
                 <button id="btn-reset-view" class="map-tool-btn" type="button" title="Kembali ke Cakupan Koridor Proyek">
@@ -386,6 +392,6 @@
     <script src="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.js"></script>
 
     <!-- App Script -->
-    <script src="05_WEBGIS/js/script.js?v=20261202-hf"></script>
+    <script src="05_WEBGIS/js/script.js?v=20261202-perf"></script>
 </body>
 </html>
